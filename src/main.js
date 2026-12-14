@@ -2,7 +2,7 @@ import { clipPolygon, generateSmoothPolyline, getPolygonArea, drawPolysArray } f
 import { COLOR_SEQUENCE, rgbToHsl, hslToRgb, getShiftedColors, getRGB, decomposeColor } from './core/color.js';
 import { ensureClipperLoaded, buildProcessedMonoSvg } from './core/stencil.js';
 
-const APP_VERSION = 'v2.1';
+const APP_VERSION = 'v2.2';
 const appState = { svgOutput: '', currentMode: 'mono', lastMonoData: null };
 
 const PATTERNS = {
@@ -130,7 +130,7 @@ function switchMode(mode, targetBtn) {
         document.getElementById('monoSpecificBlackControls').classList.remove('active');
         document.getElementById('monoSpecificBlackControls').classList.add('disabled-block');
         document.getElementById('colorSpecificControls').classList.add('active');
-        document.getElementById('colorSpecificControls').classList.remove('disabled-block');
+        document.getElementById('colorSpecificControls').classList.add('disabled-block');
         document.getElementById('grayLayerContainer').style.display = 'none';
         document.getElementById('mainLayerTitle').textContent = 'Color Pattern';
     }
@@ -138,7 +138,18 @@ function switchMode(mode, targetBtn) {
 }
 
 // --- UI BINDINGS ---
-const EXPORT_ONLY_IDS = new Set(['val-cleanMm', 'val-weldMm', 'enableSignature', 'val-rankBlur', 'rankBlurInput']);
+const EXPORT_ONLY_IDS = new Set([
+    'val-cleanMm',
+    'val-weldMm',
+    'enableSignature',
+    'enableScalpel',
+    'val-scalpelInset',
+    'val-scalpelMinCut',
+    'val-scalpelMinArea',
+    'val-scalpelMinSpan',
+    'val-rankBlur',
+    'rankBlurInput'
+]);
 let renderTimeout;
 
 function populateCustomCombos() {
@@ -271,7 +282,30 @@ function getStencilSettings() {
     const cleanMm = Number.isFinite(rawClean) ? Math.max(0, rawClean) : 1.33;
     const weldMm = Number.isFinite(rawWeld) ? Math.max(0, rawWeld) : 0.333;
     const enableSignature = Boolean(document.getElementById('enableSignature')?.checked);
-    return { cleanMm, weldMm, enableSignature };
+
+    const scalpelEl = document.getElementById('enableScalpel');
+    const enableScalpel = scalpelEl ? Boolean(scalpelEl.checked) : true;
+
+    const rawInset = parseFloat(document.getElementById('val-scalpelInset')?.value);
+    const rawMinCut = parseFloat(document.getElementById('val-scalpelMinCut')?.value);
+    const rawMinArea = parseFloat(document.getElementById('val-scalpelMinArea')?.value);
+    const rawMinSpan = parseFloat(document.getElementById('val-scalpelMinSpan')?.value);
+
+    const scalpelInsetMm = Number.isFinite(rawInset) ? Math.max(0, rawInset) : 0.06;
+    const scalpelMinCutMm = Number.isFinite(rawMinCut) ? Math.max(0.2, rawMinCut) : 2.5;
+    const scalpelMinAreaMm2 = Number.isFinite(rawMinArea) ? Math.max(0, rawMinArea) : 160;
+    const scalpelMinSpanMm = Number.isFinite(rawMinSpan) ? Math.max(0, rawMinSpan) : 28;
+
+    return {
+        cleanMm,
+        weldMm,
+        enableSignature,
+        enableScalpel,
+        scalpelInsetMm,
+        scalpelMinCutMm,
+        scalpelMinAreaMm2,
+        scalpelMinSpanMm
+    };
 }
 
 // Convert polygon array into a winding-normalized Path2D so Canvas 'nonzero' fill
@@ -595,6 +629,9 @@ function render() {
             blackPolys,
             grayOrigPolys: grayPolysOriginal,
             grayNegPolys: grayPolysNegative,
+            blackCombo: blackSel.combo,
+            grayCombo: graySel.combo,
+            bgCombo: bgInfo.combo,
             grayRenderMode,
             isBlackEnabled,
             isGrayEnabled,
@@ -1508,6 +1545,9 @@ async function export16SvgZip() {
                 blackPolys,
                 grayOrigPolys: grayPolys.orig,
                 grayNegPolys: grayPolys.neg,
+                blackCombo: item.bc,
+                grayCombo: item.gc,
+                bgCombo: item.bgs.primary.combo,
                 grayRenderMode: item.grayRenderMode,
                 isBlackEnabled: true,
                 isGrayEnabled: true,

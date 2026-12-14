@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iso-Xylography Studio v2.1</title>
+    <title>Iso-Xylography Studio v2.2</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
     <div class="sidebar">
-        <h2>Iso-Xylography <span style="font-size: 0.78rem; color: #4CAF50; font-weight: normal;">v2.1</span></h2>
+        <h2>Iso-Xylography <span style="font-size: 0.78rem; color: #4CAF50; font-weight: normal;">v2.2</span></h2>
 
         <div class="mode-switcher">
             <button id="btnMonoMode" class="mode-btn active">Monochrome</button>
@@ -168,6 +168,16 @@
             <label style="margin-bottom: 8px;">Clean Radius: <span class="val-wrapper"><input type="number" class="value-badge" id="val-cleanMm" value="1.33" min="0" max="5" step="0.01"> mm</span></label>
             <label style="margin-bottom: 10px;">Weld Radius: <span class="val-wrapper"><input type="number" class="value-badge" id="val-weldMm" value="0.333" min="0" max="5" step="0.001"> mm</span></label>
             <label class="checkbox-label"><input type="checkbox" id="enableSignature" checked> Signature "AI" (XOR)</label>
+
+            <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #444;">
+                <label class="checkbox-label" style="margin-bottom: 8px; color: #EC008C; font-weight: bold;">
+                    <input type="checkbox" id="enableScalpel" checked> Auto-Scalpel (Weeding Cuts)
+                </label>
+                <label style="margin-bottom: 6px;">Wall Inset: <span class="val-wrapper"><input type="number" class="value-badge" id="val-scalpelInset" value="0.06" min="0" max="1" step="0.01"> mm</span></label>
+                <label style="margin-bottom: 6px;">Min Cut Len: <span class="val-wrapper"><input type="number" class="value-badge" id="val-scalpelMinCut" value="2.5" min="0.2" max="30" step="0.1"> mm</span></label>
+                <label style="margin-bottom: 6px;">Skip Area &lt;: <span class="val-wrapper"><input type="number" class="value-badge" id="val-scalpelMinArea" value="160" min="0" max="2000" step="10"> mm²</span></label>
+                <label>Skip Span &lt;: <span class="val-wrapper"><input type="number" class="value-badge" id="val-scalpelMinSpan" value="28" min="0" max="200" step="1"> mm</span></label>
+            </div>
         </div>
         
         <button id="downloadPngBtn" class="action-btn" style="margin-bottom: 10px;">
